@@ -7,7 +7,7 @@ services:
             - "3000"
         env_file:
             - path: ./apps/backend/config/.env
-            required: false
+              required: false
         networks:
             - webnet
 
