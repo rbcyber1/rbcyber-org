@@ -6,7 +6,8 @@ services:
         expose:
             - "3000"
         env_file:
-            - .env
+            - ./apps/backend/config/.env
+            required: false
         networks:
             - webnet
 
