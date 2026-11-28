@@ -1,0 +1,18 @@
+services:
+    app:
+        restart: unless-stopped
+        environment:
+            - NODE_ENV=production
+
+    nginx:
+        restart: unless-stopped
+        # Pick up changes to certs
+        command: '/bin/sh -c ''while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'''
+
+    certbot:
+        image: certbot/certbot:latest
+        restart: unless-stopped
+        volumes:
+            - certbot-www:/var/www/certbot
+            - certbot-etc:/etc/letsencrypt
+        entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done;'"
