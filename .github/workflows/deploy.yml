@@ -15,4 +15,7 @@ jobs:
                   host: ${{ secrets.VPS_HOST }}
                   username: ${{ secrets.VPS_USER }}
                   key: ${{ secrets.VPS_PRIVATE_KEY }}
-                  script: /srv/rbcyber-web/rbcyber-org/scripts/deploy.sh
+                  script: |
+                      cd
+                      ./deploy-rbcyber-web.sh
+                      sudo wall "rbcyber.org has been rebuilt from GitHub."
