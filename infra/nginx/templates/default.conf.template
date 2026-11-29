@@ -8,8 +8,20 @@ server {
         root /var/www/certbot;
     }
 
-    # --- PHASE 1 (Before SSL): Proxy directly over HTTP ---
-    # Comment out this location block after Certbot issues your cert
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# --- PHASE 2 (After SSL): Uncomment this entire server block ---
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN} www.${DOMAIN};
+
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
     location / {
         proxy_pass http://app:3000;
         proxy_http_version 1.1;
@@ -20,31 +32,4 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
-
-    # --- PHASE 2 (After SSL): Uncomment to force HTTPS ---
-    # location / {
-    #     return 301 https://$host$request_uri;
-    # }
 }
-
-# --- PHASE 2 (After SSL): Uncomment this entire server block ---
-# server {
-#     listen 443 ssl;
-#     listen [::]:443 ssl;
-#     http2 on;
-#     server_name ${DOMAIN} www.${DOMAIN};
-#
-#     ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
-#     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
-#
-#     location / {
-#         proxy_pass http://app:3000;
-#         proxy_http_version 1.1;
-#         proxy_set_header Upgrade $http_upgrade;
-#         proxy_set_header Connection 'upgrade';
-#         proxy_set_header Host $host;
-#         proxy_set_header X-Real-IP $remote_addr;
-#         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-#         proxy_set_header X-Forwarded-Proto $scheme;
-#     }
-# }
